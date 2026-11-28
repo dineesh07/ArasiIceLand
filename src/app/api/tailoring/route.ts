@@ -69,17 +69,20 @@ export async function POST(request: Request) {
     }
 
     const total = items.reduce((sum: number, it: any) => sum + (it.unit_rate * it.quantity), 0);
+    const finalReceivedOn =
+      received_on && typeof received_on === 'string' && received_on.trim()
+        ? received_on.trim()
+        : todayIST();
 
     const order = await queryOne(`
       insert into tailoring_orders (
         customer_name, phone, received_on, delivery_date, note, customer_id, total, workspace
-      ) values ($1, $2, coalesce($3, $4), $5, $6, $7, $8, $9)
+      ) values ($1, $2, $3::date, $4::date, $5, $6, $7, $8)
       returning *
     `, [
       customer_name.trim(),
       phone.trim(),
-      received_on || null,
-      todayIST(),
+      finalReceivedOn,
       delivery_date,
       note ? note.trim() : null,
       customer_id || null,
@@ -144,19 +147,19 @@ export async function PUT(request: Request) {
       await query(`
         update tailoring_orders set
           status = coalesce($1, status),
-          delivery_date = coalesce($2, delivery_date),
+          delivery_date = coalesce($2::date, delivery_date),
           note = coalesce($3, note),
           total = $4
         where id = $5
-      `, [status, delivery_date, note, newTotal, id]);
+      `, [status, delivery_date || null, note, newTotal, id]);
     } else {
       await query(`
         update tailoring_orders set
           status = coalesce($1, status),
-          delivery_date = coalesce($2, delivery_date),
+          delivery_date = coalesce($2::date, delivery_date),
           note = coalesce($3, note)
         where id = $4
-      `, [status, delivery_date, note, id]);
+      `, [status, delivery_date || null, note, id]);
     }
 
     const updated = await queryOne('select * from tailoring_orders where id = $1', [id]);
