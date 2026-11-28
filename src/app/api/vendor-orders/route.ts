@@ -67,7 +67,7 @@ export async function POST(request: Request) {
 
     const order = await queryOne(`
       insert into vendor_orders (order_date, status, note, workspace)
-      values ($1, 'ordered', $2, $3)
+      values ($1::date, 'ordered', $2, $3)
       returning *
     `, [finalDate, note && note.trim() ? note.trim() : null, workspace]);
 
@@ -103,11 +103,11 @@ export async function PUT(request: Request) {
       update vendor_orders set
         status = coalesce($1, status),
         quoted_amount = coalesce($2, quoted_amount),
-        delivered_on = coalesce($3, delivered_on),
+        delivered_on = coalesce($3::date, delivered_on),
         note = coalesce($4, note)
       where id = $5
       returning *
-    `, [status, quoted_amount ? parseInt(quoted_amount) : null, delivered_on, note, id]);
+    `, [status, quoted_amount ? parseInt(quoted_amount) : null, delivered_on || null, note, id]);
 
     return NextResponse.json({ order });
   } catch (error: any) {

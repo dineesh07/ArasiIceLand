@@ -106,7 +106,7 @@ export async function POST(request: Request) {
 
     // Call atomic transactional create_bill PL/pgSQL function with workspace
     const result = await queryOne(`
-      select create_bill($1, $2, $3, $4, $5, $6::jsonb, $7) as bill
+      select create_bill($1::date, $2, $3, $4, $5, $6::jsonb, $7) as bill
     `, [
       targetDate,
       customer_id || null,

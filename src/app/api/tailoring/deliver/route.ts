@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
     // Call transactional deliver_tailoring_order PL/pgSQL function
     const result = await queryOne(`
-      select deliver_tailoring_order($1, $2, $3) as delivery
+      select deliver_tailoring_order($1, $2, $3::date) as delivery
     `, [order_id, payment_method, deliveryDate]);
 
     return NextResponse.json({ delivery: result?.delivery });

@@ -22,16 +22,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Payment method must be cash or upi' }, { status: 400 });
     }
 
+    const finalPaidOn =
+      paid_on && typeof paid_on === 'string' && paid_on.trim()
+        ? paid_on.trim()
+        : todayIST();
+
     const payment = await queryOne(`
       insert into account_payments (customer_id, amount, method, paid_on, note, workspace)
-      values ($1, $2, $3, coalesce($4, $5), $6, $7)
+      values ($1, $2, $3, $4::date, $5, $6)
       returning *
     `, [
       customer_id,
       parsedAmount,
       method,
-      paid_on || null,
-      todayIST(),
+      finalPaidOn,
       note ? note.trim() : null,
       workspace
     ]);
