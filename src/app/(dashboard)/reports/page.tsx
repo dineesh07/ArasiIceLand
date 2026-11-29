@@ -32,6 +32,7 @@ import { formatISTDisplay, todayIST } from '@/lib/dates';
 import { subDays, startOfWeek, startOfMonth, format } from 'date-fns';
 import { useReports } from '@/lib/api-hooks';
 import { CustomDatePicker } from '@/components/ui/custom-date-picker';
+import { ShimmerBlock, ShimmerListCards } from '@/components/ui/skeleton';
 
 interface CategorySale {
   name: string;
@@ -53,7 +54,7 @@ export default function ReportsPage() {
   const [toDate, setToDate] = useState(today);
   const [comparisonMode, setComparisonMode] = useState<'all' | 'day' | 'week' | 'month'>('all');
 
-  const { data: reportData } = useReports(fromDate, toDate);
+  const { data: reportData, isLoading, isFetching } = useReports(fromDate, toDate);
 
   const applyPreset = (preset: 'today' | 'yesterday' | 'week' | 'month') => {
     setDateFilter(preset);
@@ -232,6 +233,22 @@ export default function ReportsPage() {
           </div>
         )}
       </div>
+
+      {(isLoading || isFetching) && !reportData ? (
+        <div className="space-y-6">
+          <ShimmerListCards count={3} colsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
+          <ShimmerListCards count={2} colsClass="grid-cols-1 sm:grid-cols-2" />
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <ShimmerBlock className="h-5 w-48" />
+            <ShimmerBlock className="h-56 w-full rounded-2xl" />
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <ShimmerBlock className="h-5 w-56" />
+            <ShimmerBlock className="h-64 w-full rounded-2xl" />
+          </div>
+        </div>
+      ) : (
+        <>
 
       {/* Simplified Key Cards (Easy to understand for mom) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -832,6 +849,8 @@ export default function ReportsPage() {
           )}
         </CardContent>
       </Card>
+        </>
+      )}
     </div>
   );
 }

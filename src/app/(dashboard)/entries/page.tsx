@@ -37,6 +37,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { CustomDatePicker } from '@/components/ui/custom-date-picker';
 import { Modal } from '@/components/ui/modal';
+import { ShimmerListCards } from '@/components/ui/skeleton';
 import { formatINR } from '@/lib/formatters';
 import { formatISTDisplay, formatISTDateTime, todayIST } from '@/lib/dates';
 import { useBills, useSettings } from '@/lib/api-hooks';
@@ -447,18 +448,7 @@ export default function DailyEntriesPage() {
 
       {/* Bills Cards List */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Card key={i} className="p-5 animate-pulse bg-slate-50 border-slate-200">
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-12 h-6 bg-slate-200 rounded" />
-                <div className="w-20 h-6 bg-slate-200 rounded" />
-              </div>
-              <div className="h-4 bg-slate-200 rounded w-3/4 mb-2" />
-              <div className="h-4 bg-slate-200 rounded w-1/2" />
-            </Card>
-          ))}
-        </div>
+        <ShimmerListCards count={6} colsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3" />
       ) : filteredBills.length === 0 ? (
         <Card className="p-12 text-center bg-white border-slate-200 shadow-xs">
           <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-4">

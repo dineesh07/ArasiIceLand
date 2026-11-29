@@ -31,6 +31,7 @@ import { useServices, useCategories, useSubcategories } from '@/lib/api-hooks';
 import { CustomSelect } from '@/components/ui/custom-select';
 import { CustomCheckbox } from '@/components/ui/custom-checkbox';
 import { Modal } from '@/components/ui/modal';
+import { ShimmerListCards } from '@/components/ui/skeleton';
 
 interface Service {
   id: string;
@@ -590,32 +591,41 @@ export default function PriceListPage() {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex overflow-x-auto gap-2 no-scrollbar pb-1">
-            <button
-              onClick={() => setSelectedCategory('all')}
-              className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors touch-target ${
-                selectedCategory === 'all'
-                  ? 'bg-sky-600 text-white shadow-xs'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              All Categories ({services.length})
-            </button>
-            {(categories as any[]).map((c) => {
-              const count = (services as Service[]).filter((s) => s.category_id === c.id).length;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => setSelectedCategory(c.id)}
-                  className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors touch-target ${
-                    selectedCategory === c.id
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                  }`}
-                >
-                  {c.name} ({count})
-                </button>
+            {(() => {
+              const visiblePool = (services as Service[]).filter((s) =>
+                showInactive ? true : s.active
               );
-            })}
+              return (
+                <>
+                  <button
+                    onClick={() => setSelectedCategory('all')}
+                    className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors touch-target ${
+                      selectedCategory === 'all'
+                        ? 'bg-sky-600 text-white shadow-xs'
+                        : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                    }`}
+                  >
+                    All Categories ({visiblePool.length})
+                  </button>
+                  {(categories as any[]).map((c) => {
+                    const count = visiblePool.filter((s) => s.category_id === c.id).length;
+                    return (
+                      <button
+                        key={c.id}
+                        onClick={() => setSelectedCategory(c.id)}
+                        className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors touch-target ${
+                          selectedCategory === c.id
+                            ? 'bg-sky-600 text-white shadow-xs'
+                            : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                        }`}
+                      >
+                        {c.name} ({count})
+                      </button>
+                    );
+                  })}
+                </>
+              );
+            })()}
           </div>
 
           <div className="flex items-center gap-3">
@@ -644,10 +654,7 @@ export default function PriceListPage() {
 
       {/* Services Grid or Ice Cream Grouped Sections */}
       {isLoading && services.length === 0 ? (
-        <div className="text-center py-12 text-slate-400 flex items-center justify-center gap-2">
-          <RefreshCw className="w-5 h-5 animate-spin" />
-          <span>Loading prices...</span>
-        </div>
+        <ShimmerListCards count={6} />
       ) : filteredServices.length === 0 ? (
         <Card className="p-8 text-center text-slate-500">
           <Tag className="w-10 h-10 mx-auto text-slate-300 mb-2" />

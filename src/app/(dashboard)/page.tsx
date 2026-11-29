@@ -28,6 +28,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { ShimmerListCards } from '@/components/ui/skeleton';
 import { formatINR } from '@/lib/formatters';
 import { formatISTDisplay, todayIST } from '@/lib/dates';
 import { calculateAmount } from '@/lib/pricing';
@@ -980,7 +981,7 @@ function NewEntryContent() {
 
           {/* Service Tiles Grid or Subcategory Cards for Ice Cream */}
           {servicesLoading ? (
-            <div className="text-center py-12 text-slate-400">Loading services...</div>
+            <ShimmerListCards count={6} colsClass="grid-cols-2 sm:grid-cols-3" />
           ) : isIceCreamActive && !serviceSearch.trim() && selectedSubcategoryId === null ? (
             /* Subcategory Cards Grid (Only for Ice Cream) */
             <div className="space-y-3">

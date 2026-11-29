@@ -29,6 +29,7 @@ import { useVendorOrders, useVendorProducts, useServices } from '@/lib/api-hooks
 import { formatServiceName } from '@/types';
 import { CustomDatePicker } from '@/components/ui/custom-date-picker';
 import { Modal } from '@/components/ui/modal';
+import { ShimmerListCards } from '@/components/ui/skeleton';
 
 interface VendorOrderItem {
   id?: string;
@@ -378,10 +379,7 @@ export default function VendorOrdersPage() {
 
       {/* Orders List */}
       {isLoading && orders.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 flex items-center justify-center gap-2">
-          <RefreshCw className="w-5 h-5 animate-spin" />
-          <span>Loading orders...</span>
-        </div>
+        <ShimmerListCards count={3} colsClass="grid-cols-1" />
       ) : orders.length === 0 ? (
         <Card className="p-8 text-center text-slate-400">
           <Truck className="w-10 h-10 mx-auto text-slate-300 mb-2" />

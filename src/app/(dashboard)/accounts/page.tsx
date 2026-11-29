@@ -22,6 +22,7 @@ import { formatINR } from '@/lib/formatters';
 import { useCustomers } from '@/lib/api-hooks';
 import { CustomCheckbox } from '@/components/ui/custom-checkbox';
 import { Modal } from '@/components/ui/modal';
+import { ShimmerListCards } from '@/components/ui/skeleton';
 
 interface Customer {
   id: string;
@@ -135,10 +136,7 @@ export default function AccountsPage() {
 
       {/* Customers List */}
       {isLoading && customers.length === 0 ? (
-        <div className="py-12 text-center text-slate-400 flex items-center justify-center gap-2">
-          <RefreshCw className="w-5 h-5 animate-spin" />
-          <span>Loading customer accounts...</span>
-        </div>
+        <ShimmerListCards count={6} />
       ) : filtered.length === 0 ? (
         <Card className="p-8 text-center text-slate-400">
           <Users className="w-10 h-10 mx-auto text-slate-300 mb-2" />
