@@ -232,4 +232,20 @@ export function useSubcategories(categoryId?: string) {
   });
 }
 
+// 15. Investments / Savings
+export function useInvestments(month: string, year: string) {
+  return useQuery({
+    queryKey: ['investments', month, year],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (month) params.set('month', month);
+      if (year) params.set('year', year);
+      const res = await fetch(`/api/investments?${params.toString()}`);
+      if (!res.ok) throw new Error('Failed to fetch investments');
+      return await res.json();
+    },
+    staleTime: 1000 * 60 * 2,
+  });
+}
+
 
