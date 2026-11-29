@@ -129,8 +129,6 @@ export function generateReceiptPdf(data: ReceiptExportData): void {
   doc.setFontSize(8.5);
   doc.setTextColor(100, 116, 139);
   doc.text('ITEM', 12, y);
-  doc.text('QTY', 86, y, { align: 'center' });
-  doc.text('RATE', 108, y, { align: 'right' });
   doc.text('AMOUNT', width - 12, y, { align: 'right' });
   y += 2.5;
   doc.setDrawColor(226, 232, 240);
@@ -142,10 +140,8 @@ export function generateReceiptPdf(data: ReceiptExportData): void {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(30, 41, 59);
-    const nameStr = it.service_name.length > 34 ? `${it.service_name.slice(0, 32)}..` : it.service_name;
+    const nameStr = it.service_name.length > 46 ? `${it.service_name.slice(0, 44)}..` : it.service_name;
     doc.text(nameStr, 12, y);
-    doc.text(String(it.quantity), 86, y, { align: 'center' });
-    doc.text(`Rs. ${it.unit_rate}`, 108, y, { align: 'right' });
     doc.setFont('helvetica', 'bold');
     doc.text(`Rs. ${it.amount}`, width - 12, y, { align: 'right' });
     y += 6.5;
@@ -329,10 +325,7 @@ export async function downloadReceiptImage(data: ReceiptExportData): Promise<voi
   ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('ITEM', padX, y);
-  ctx.textAlign = 'center';
-  ctx.fillText('QTY', w - 145, y);
   ctx.textAlign = 'right';
-  ctx.fillText('RATE', w - 85, y);
   ctx.fillText('AMOUNT', w - padX, y);
   y += 10;
 
@@ -348,16 +341,10 @@ export async function downloadReceiptImage(data: ReceiptExportData): Promise<voi
     ctx.fillStyle = '#1e293b';
     ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.textAlign = 'left';
-    const label = it.service_name.length > 24 ? `${it.service_name.slice(0, 22)}..` : it.service_name;
+    const label = it.service_name.length > 36 ? `${it.service_name.slice(0, 34)}..` : it.service_name;
     ctx.fillText(label, padX, y);
 
-    ctx.fillStyle = '#475569';
-    ctx.textAlign = 'center';
-    ctx.fillText(String(it.quantity), w - 145, y);
-
     ctx.textAlign = 'right';
-    ctx.fillText(`₹${it.unit_rate}`, w - 85, y);
-
     ctx.fillStyle = '#0f172a';
     ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.fillText(`₹${it.amount}`, w - padX, y);

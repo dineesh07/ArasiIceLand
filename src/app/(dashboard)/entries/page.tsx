@@ -723,8 +723,6 @@ export default function DailyEntriesPage() {
                   <thead>
                     <tr className="text-slate-400 border-b border-slate-100 pb-1">
                       <th className="text-left font-bold pb-1">Item</th>
-                      <th className="text-center font-bold pb-1">Qty</th>
-                      <th className="text-right font-bold pb-1">Rate</th>
                       <th className="text-right font-bold pb-1">Amount</th>
                     </tr>
                   </thead>
@@ -732,8 +730,6 @@ export default function DailyEntriesPage() {
                     {(receiptBill.items || []).map((it, idx) => (
                       <tr key={idx} className="py-1">
                         <td className="py-1.5 font-medium text-slate-800">{it.service_name}</td>
-                        <td className="py-1.5 text-center text-slate-600">{it.quantity}</td>
-                        <td className="py-1.5 text-right text-slate-600">{formatINR(it.unit_rate)}</td>
                         <td className="py-1.5 text-right font-bold text-slate-900">{formatINR(it.amount)}</td>
                       </tr>
                     ))}
