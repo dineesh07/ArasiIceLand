@@ -6,7 +6,6 @@ import {
   PiggyBank,
   Plus,
   Wallet,
-  Smartphone,
   Landmark,
   Trash2,
   RefreshCw,
@@ -29,7 +28,7 @@ interface Investment {
   title: string;
   category: string;
   amount: number;
-  method: 'cash' | 'upi' | 'bank';
+  method: 'cash' | 'bank';
   note: string | null;
 }
 
@@ -43,16 +42,6 @@ interface YearBreakdown {
   year: string;
   total: number;
 }
-
-const INVESTMENT_PRESETS = [
-  'Chit Fund',
-  'Gold / Jewellery',
-  'Bank RD / FD',
-  'Cash Box Savings',
-  'Post Office',
-  'Mutual Fund',
-  'Other Savings',
-];
 
 export default function InvestmentsPage() {
   const today = todayIST();
@@ -85,17 +74,15 @@ export default function InvestmentsPage() {
   // Add Investment Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [invDate, setInvDate] = useState(today);
-  const [category, setCategory] = useState('Chit Fund');
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [method, setMethod] = useState<'cash' | 'upi' | 'bank'>('cash');
+  const [method, setMethod] = useState<'cash' | 'bank'>('cash');
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const openAddModal = () => {
     setInvDate(today);
-    setCategory('Chit Fund');
     setTitle('');
     setAmount('');
     setMethod('cash');
@@ -107,6 +94,11 @@ export default function InvestmentsPage() {
   const handleAddInvestment = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    if (!title.trim()) {
+      setFormError('Please enter a savings or investment name');
+      return;
+    }
 
     const parsedAmt = parseInt(amount, 10);
     if (!parsedAmt || parsedAmt <= 0) {
@@ -121,8 +113,7 @@ export default function InvestmentsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           investment_date: invDate,
-          category,
-          title: title.trim() || category,
+          title: title.trim(),
           amount: parsedAmt,
           method,
           note,
@@ -372,14 +363,9 @@ export default function InvestmentsPage() {
               <Card key={inv.id} className="p-4 bg-white border border-slate-200 shadow-xs space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="font-bold text-slate-900 text-base leading-tight">
-                        {inv.title}
-                      </h3>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        {inv.category}
-                      </span>
-                    </div>
+                    <h3 className="font-bold text-slate-900 text-base leading-tight">
+                      {inv.title}
+                    </h3>
                     <p className="text-xs text-slate-500 font-medium mt-0.5">
                       {formatISTDisplay(inv.investment_date)}
                     </p>
@@ -420,7 +406,6 @@ export default function InvestmentsPage() {
                   <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
                     <th className="p-3.5 pl-5">Date</th>
                     <th className="p-3.5">Savings / Investment</th>
-                    <th className="p-3.5">Type</th>
                     <th className="p-3.5">Method</th>
                     <th className="p-3.5">Note</th>
                     <th className="p-3.5 text-right">Amount</th>
@@ -435,13 +420,8 @@ export default function InvestmentsPage() {
                       </td>
                       <td className="p-3.5 font-bold text-slate-900">{inv.title}</td>
                       <td className="p-3.5">
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                          {inv.category}
-                        </span>
-                      </td>
-                      <td className="p-3.5">
                         <Badge variant="default" className="text-[10px] uppercase font-bold">
-                          {inv.method}
+                          {inv.method === 'cash' ? 'CASH' : 'BANK'}
                         </Badge>
                       </td>
                       <td className="p-3.5 text-slate-500 text-xs max-w-xs truncate">
@@ -492,30 +472,13 @@ export default function InvestmentsPage() {
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="inv-category" className="text-xs font-bold text-slate-700">
-              Savings Type *
-            </label>
-            <select
-              id="inv-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full h-11 rounded-xl border-2 border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
-            >
-              {INVESTMENT_PRESETS.map((preset) => (
-                <option key={preset} value={preset}>
-                  {preset}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700">
-              Name / Description (Optional)
+              Savings / Investment Name *
             </label>
             <Input
-              placeholder={`e.g. Monthly ${category}`}
+              required
+              placeholder="e.g. Gold chit, Post office, Cash box savings..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -536,11 +499,11 @@ export default function InvestmentsPage() {
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-700">Method *</label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setMethod('cash')}
-                className={`p-2.5 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 ${
+                className={`p-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 ${
                   method === 'cash'
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
                     : 'border-slate-200 bg-white text-slate-600'
@@ -552,23 +515,10 @@ export default function InvestmentsPage() {
 
               <button
                 type="button"
-                onClick={() => setMethod('upi')}
-                className={`p-2.5 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 ${
-                  method === 'upi'
-                    ? 'border-sky-600 bg-sky-50 text-sky-800'
-                    : 'border-slate-200 bg-white text-slate-600'
-                }`}
-              >
-                <Smartphone className="w-4 h-4" />
-                <span>UPI</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setMethod('bank')}
-                className={`p-2.5 rounded-xl border-2 font-bold text-xs flex items-center justify-center gap-1.5 ${
+                className={`p-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 ${
                   method === 'bank'
-                    ? 'border-purple-600 bg-purple-50 text-purple-800'
+                    ? 'border-sky-600 bg-sky-50 text-sky-800'
                     : 'border-slate-200 bg-white text-slate-600'
                 }`}
               >

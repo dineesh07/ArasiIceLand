@@ -125,15 +125,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Amount must be greater than zero' }, { status: 400 });
     }
 
-    const cleanTitle = (title && typeof title === 'string' && title.trim())
-      ? title.trim()
-      : (category && typeof category === 'string' && category.trim() ? category.trim() : 'Monthly Savings');
+    const cleanTitle =
+      title && typeof title === 'string' && title.trim()
+        ? title.trim()
+        : 'Savings';
 
-    const cleanCategory = (category && typeof category === 'string' && category.trim())
-      ? category.trim()
-      : 'Savings';
+    const cleanCategory =
+      category && typeof category === 'string' && category.trim()
+        ? category.trim()
+        : 'Savings';
 
-    const cleanMethod = ['cash', 'upi', 'bank'].includes(method) ? method : 'cash';
+    const cleanMethod = method === 'bank' ? 'bank' : 'cash';
 
     const finalDate =
       investment_date && typeof investment_date === 'string' && investment_date.trim()
