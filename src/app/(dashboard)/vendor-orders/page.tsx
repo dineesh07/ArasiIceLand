@@ -358,25 +358,6 @@ export default function VendorOrdersPage() {
         </div>
       </div>
 
-      {/* Payables Summary Card */}
-      <Card className="p-5 bg-blue-50 border-blue-200">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">
-              Total Payable to Vendor (Delivered & Unpaid)
-            </p>
-            <p className="text-3xl font-black text-blue-950 mt-1">{formatINR(payables)}</p>
-            <p className="text-xs text-blue-700 mt-0.5">
-              Distributor: <strong>{settings.vendor_name || 'Vendor'}</strong>
-              {settings.vendor_phone ? ` (${settings.vendor_phone})` : ''}
-            </p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-800">
-            <Truck className="w-6 h-6" />
-          </div>
-        </div>
-      </Card>
-
       {/* Orders List */}
       {isLoading && orders.length === 0 ? (
         <ShimmerListCards count={3} colsClass="grid-cols-1" />

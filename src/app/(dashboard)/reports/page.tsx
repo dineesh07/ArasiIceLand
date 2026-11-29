@@ -237,7 +237,7 @@ export default function ReportsPage() {
       {(isLoading || isFetching) && !reportData ? (
         <div className="space-y-6">
           <ShimmerListCards count={3} colsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
-          <ShimmerListCards count={2} colsClass="grid-cols-1 sm:grid-cols-2" />
+          <ShimmerListCards count={1} colsClass="grid-cols-1" />
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
             <ShimmerBlock className="h-5 w-48" />
             <ShimmerBlock className="h-56 w-full rounded-2xl" />
@@ -303,8 +303,8 @@ export default function ReportsPage() {
         </Card>
       </div>
 
-      {/* Customer Credit & Vendor Balances */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Customer Credit Balance */}
+      <div>
         <Card className="p-4 sm:p-5 bg-white border border-amber-200 shadow-xs">
           <div className="flex items-center justify-between">
             <div>
@@ -316,21 +316,6 @@ export default function ReportsPage() {
             </div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center border border-amber-100">
               <CreditCard className="w-5 h-5" />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4 sm:p-5 bg-white border border-blue-200 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">Arun Ice Creams Bills to Pay</p>
-              <p className="text-2xl font-black text-blue-900 mt-1">
-                {formatINR(summary.vendorPayables)}
-              </p>
-              <p className="text-xs text-blue-700 mt-0.5">Unpaid stock delivered by vendor</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100">
-              <Truck className="w-5 h-5" />
             </div>
           </div>
         </Card>
