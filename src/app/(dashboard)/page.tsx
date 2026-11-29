@@ -154,6 +154,8 @@ function NewEntryContent() {
   const [cartItems, setCartItems] = useState<LineItem[]>([]);
   const [editingAmountIdx, setEditingAmountIdx] = useState<number | null>(null);
   const [editingAmountVal, setEditingAmountVal] = useState<string>('');
+  const [editingQtyIdx, setEditingQtyIdx] = useState<number | null>(null);
+  const [editingQtyVal, setEditingQtyVal] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -787,9 +789,33 @@ function NewEntryContent() {
                           <input
                             type="number"
                             min="1"
-                            value={item.quantity}
-                            onChange={(e) => updateItemQty(idx, parseInt(e.target.value) || 1)}
-                            className="w-10 h-7 text-center font-bold bg-white border border-slate-300 rounded-lg text-xs"
+                            value={editingQtyIdx === idx ? editingQtyVal : String(item.quantity)}
+                            onFocus={() => {
+                              setEditingQtyIdx(idx);
+                              setEditingQtyVal(String(item.quantity));
+                            }}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setEditingQtyVal(raw);
+                              const parsed = parseInt(raw, 10);
+                              if (!isNaN(parsed) && parsed >= 1) {
+                                updateItemQty(idx, parsed);
+                              }
+                            }}
+                            onBlur={() => {
+                              const parsed = parseInt(editingQtyVal, 10);
+                              if (isNaN(parsed) || parsed < 1) {
+                                updateItemQty(idx, 1);
+                              }
+                              setEditingQtyIdx(null);
+                              setEditingQtyVal('');
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            className="w-12 h-7 text-center font-bold bg-white border border-slate-300 rounded-lg text-xs"
                           />
 
                           <button
